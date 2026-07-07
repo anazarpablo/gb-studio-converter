@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GB Studio Pixel Converter</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #00ff88;
+            --accent-hover: #00cc6a;
+            --border-color: #333;
+            --gb-color: #ffaa00;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            color: var(--text-color);
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1.2em;
+        }
+
+        .section-box {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #181818;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .section-box h3 {
+            border: none;
+            color: var(--accent-color);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+        }
+
+        label { font-size: 0.85em; color: #aaa; }
+
+        input[type="file"], input[type="number"], select {
+            width: 100%;
+            padding: 8px;
+            background-color: #2a2a2a;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 0.9em;
+        }
+
+        .btn-group { display: flex; gap: 10px; }
+        
+        .btn-small {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 6px 10px;
+            font-size: 0.8em;
+            border-radius: 4px;
+            cursor: pointer;
+            flex: 1;
+        }
+        .btn-small:hover { background-color: #444; }
+
+        button.primary {
+            background-color: var(--accent-color);
+            color: #121212;
+            border: none;
+            padding: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+        }
+        button.primary:hover { background-color: var(--accent-hover); }
+
+        .checkbox-group { display: flex; align-items: center; gap: 8px; }
+        .checkbox-group label { margin: 0; line-height: 1.2; font-size: 0.85em; }
+
+        .canvas-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #000;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 85vh;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .footer-credit {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #121212; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="panel">
+        <h1>GB Studio Tool</h1>
+        
+        <!-- Input & Resolution -->
+        <div class="section-box">
+            <h3>Input & Resolution</h3>
+            <input type="file" id="imageUpload" accept="image/*">
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>Width (px)</label>
+                    <input type="number" id="outWidth" value="160">
+                </div>
+                <div class="form-group">
+                    <label>Height (px)</label>
+                    <input type="number" id="outHeight" value="144">
+                </div>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="keepAspect" checked>
+                <label>Keep Aspect Ratio</label>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-small" id="btnLogoRes">Logo Res (160x144)</button>
+                <button class="btn-small" id="btnOrigRes">Original Res</button>
+            </div>
+        </div>
+
+        <!-- Color Settings -->
+        <div class="section-box">
+            <h3>Color Adjustments</h3>
+            <div class="row">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="cvGrayscale">
+                    <label>Grayscale</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="cvBlackWhite">
+                    <label>Black & White</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Quantization Method</label>
+                <select id="quantMethod">
+                    <option value="euclidean">Euclidean Distance</option>
+                    <option value="posterize">Posterize 8-bit</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Dither Method</label>
+                <select id="ditherMethod">
+                    <option value="none">None</option>
+                    <option value="gothic">Gothic Filter (Experimental/Bayer)</option>
+                </select>
+            </div>
+
+            <div class="checkbox-group" style="margin-top: 10px;">
+                <input type="checkbox" id="useCustomPalette">
+                <label>Use Custom Color Palette</label>
+            </div>
+            <input type="file" id="paletteUpload" accept="image/*" disabled>
+        </div>
+
+        <!-- GB Studio Strict Limits -->
+        <div class="section-box" style="border-left: 3px solid var(--gb-color);">
+            <h3 style="color: var(--gb-color);">GB Studio Strict Limits</h3>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="limitColorsCb" checked>
+                <label>Limit number of Colors</label>
+            </div>
+            
+            <div class="form-group">
+                <label>Target Number of colors (32 max)</label>
+                <input type="number" id="targetColors" value="32" min="2" max="256">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="limitTileColors" checked>
+                <label>Limit to 4 colors per tile, 8 palettes</label>
+            </div>
+
+            <div class="checkbox-group" style="margin-top: 10px;">
+                <input type="checkbox" id="reduceTiles" checked>
+                <label>Reduce to 192 unique 8x8 tiles (Not needed for LOGO mode)</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="sortComplexity" checked>
+                <label>Sort by tile complexity (Complex saved first)</label>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <div class="form-group">
+                <label>HD Export Scale</label>
+                <select id="hdScale">
+                    <option value="1">1x (Raw Asset)</option>
+                    <option value="4">4x</option>
+                    <option value="8" selected>8x (HD)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="primary" id="convertBtn">Convert Image</button>
+        <button class="primary" id="downloadBtn" style="background-color: #333; color: #fff; margin-top: -5px;">Download Asset</button>
+    </div>
+
+    <!-- Output -->
+    <div class="panel" style="padding: 0; background: transparent; border: none;">
+        <div class="canvas-container">
+            <canvas id="outputCanvas"></canvas>
+        </div>
+    </div>
+    
+    <div class="footer-credit">Developed by thebloxlelled</div>
+</div>
+
+<script>
+    // Referências DOM
+    const imgUp = document.getElementById('imageUpload');
+    const outW = document.getElementById('outWidth');
+    const outH = document.getElementById('outHeight');
+    const keepAspect = document.getElementById('keepAspect');
+    const btnLogoRes = document.getElementById('btnLogoRes');
+    const btnOrigRes = document.getElementById('btnOrigRes');
+    
+    const cvGrayscale = document.getElementById('cvGrayscale');
+    const cvBlackWhite = document.getElementById('cvBlackWhite');
+    const quantMethod = document.getElementById('quantMethod');
+    const ditherMethod = document.getElementById('ditherMethod');
+    
+    const useCustomPal = document.getElementById('useCustomPalette');
+    const palUp = document.getElementById('paletteUpload');
+    
+    const limitColorsCb = document.getElementById('limitColorsCb');
+    const targetColors = document.getElementById('targetColors');
+    const limitTileColors = document.getElementById('limitTileColors');
+    const reduceTiles = document.getElementById('reduceTiles');
+    const sortComplexity = document.getElementById('sortComplexity');
+    
+    const hdScale = document.getElementById('hdScale');
+    const convertBtn = document.getElementById('convertBtn');
+    const canvas = document.getElementById('outputCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let sourceImage = new Image();
+    let originalRatio = 1;
+
+    // Lógica de Aspect Ratio
+    imgUp.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            sourceImage.onload = () => {
+                originalRatio = sourceImage.width / sourceImage.height;
+                if (keepAspect.checked) {
+                    outH.value = Math.round(outW.value / originalRatio);
+                }
+                canvas.width = sourceImage.width;
+                canvas.height = sourceImage.height;
+                ctx.drawImage(sourceImage, 0, 0);
+            };
+            sourceImage.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    outW.addEventListener('input', () => {
+        if (keepAspect.checked && sourceImage.src) outH.value = Math.round(outW.value / originalRatio);
+    });
+    outH.addEventListener('input', () => {
+        if (keepAspect.checked && sourceImage.src) outW.value = Math.round(outH.value * originalRatio);
+    });
+
+    btnLogoRes.addEventListener('click', () => {
+        outW.value = 160; outH.value = 144; keepAspect.checked = false;
+    });
+    btnOrigRes.addEventListener('click', () => {
+        if (sourceImage.src) { outW.value = sourceImage.width; outH.value = sourceImage.height; }
+    });
+
+    useCustomPal.addEventListener('change', () => palUp.disabled = !useCustomPal.checked);
+
+    // Funções Auxiliares
+    function getColorDistance(r1, g1, b1, r2, g2, b2) {
+        return (r1-r2)**2 + (g1-g2)**2 + (b1-b2)**2;
+    }
+
+    function getTileComplexity(tileData) {
+        // Calcula a variação/desvio padrão dos pixels no tile para definir "complexidade"
+        let sum = 0, sumSq = 0;
+        for (let i = 0; i < tileData.length; i+=4) {
+            let gray = (tileData[i] + tileData[i+1] + tileData[i+2]) / 3;
+            sum += gray; sumSq += gray * gray;
+        }
+        let mean = sum / (tileData.length/4);
+        return (sumSq / (tileData.length/4)) - (mean * mean);
+    }
+
+    // Processamento Core
+    convertBtn.addEventListener('click', () => {
+        if (!sourceImage.src) return alert('Faça o upload de uma imagem primeiro.');
+
+        let w = parseInt(outW.value, 10);
+        let h = parseInt(outH.value, 10);
+        
+        // Força múltiplos de 8 se limites de tile ativos
+        if (reduceTiles.checked || limitTileColors.checked) {
+            w = Math.floor(w / 8) * 8;
+            h = Math.floor(h / 8) * 8;
+        }
+
+        const offCanv = document.createElement('canvas');
+        offCanv.width = w; offCanv.height = h;
+        const offCtx = offCanv.getContext('2d');
+        offCtx.drawImage(sourceImage, 0, 0, w, h);
+        
+        let imgData = offCtx.getImageData(0, 0, w, h);
+        let data = imgData.data;
+
+        const isGray = cvGrayscale.checked;
+        const isBW = cvBlackWhite.checked;
+        const isGothic = ditherMethod.value === 'gothic';
+        const isPosterize = quantMethod.value === 'posterize';
+
+        // 1. Efeitos Básicos & Dither
+        for (let i = 0; i < data.length; i += 4) {
+            let r = data[i], g = data[i+1], b = data[i+2];
+            let x = (i/4) % w, y = Math.floor((i/4)/w);
+
+            if (isGray || isBW) {
+                let gray = 0.299*r + 0.587*g + 0.114*b;
+                if (isBW) gray = gray > 127 ? 255 : 0;
+                r = g = b = gray;
+            }
+
+            if (isGothic && !isBW) {
+                const threshold = ((x + y) % 2 === 0) ? 20 : -20;
+                r = Math.max(0, Math.min(255, r + threshold));
+                g = Math.max(0, Math.min(255, g + threshold));
+                b = Math.max(0, Math.min(255, b + threshold));
+            }
+
+            if (isPosterize) {
+                r = Math.round(r/32)*32; g = Math.round(g/32)*32; b = Math.round(b/32)*32;
+            }
+            data[i]=r; data[i+1]=g; data[i+2]=b;
+        }
+
+        // 2. Limite Global de Cores (Max 32)
+        if (limitColorsCb.checked) {
+            let maxC = parseInt(targetColors.value, 10);
+            let colorFreq = new Map();
+            for (let i = 0; i < data.length; i += 4) {
+                let key = `${data[i]},${data[i+1]},${data[i+2]}`;
+                colorFreq.set(key, (colorFreq.get(key)||0)+1);
+            }
+            let topColors = Array.from(colorFreq.entries()).sort((a,b)=>b[1]-a[1]).slice(0, maxC).map(c=>c[0].split(',').map(Number));
+            
+            for (let i = 0; i < data.length; i += 4) {
+                let minDist = Infinity; let closest = topColors[0];
+                for (let tc of topColors) {
+                    let d = getColorDistance(data[i], data[i+1], data[i+2], tc[0], tc[1], tc[2]);
+                    if (d < minDist) { minDist = d; closest = tc; }
+                }
+                data[i]=closest[0]; data[i+1]=closest[1]; data[i+2]=closest[2];
+            }
+        }
+
+        // 3. Limite de 4 Cores por Tile
+        if (limitTileColors.checked) {
+            for (let ty = 0; ty < h; ty+=8) {
+                for (let tx = 0; tx < w; tx+=8) {
+                    let tileFreq = new Map();
+                    for (let y=ty; y<ty+8; y++) {
+                        for (let x=tx; x<tx+8; x++) {
+                            let idx = (y*w+x)*4;
+                            let key = `${data[idx]},${data[idx+1]},${data[idx+2]}`;
+                            tileFreq.set(key, (tileFreq.get(key)||0)+1);
+                        }
+                    }
+                    if (tileFreq.size > 4) {
+                        let top4 = Array.from(tileFreq.entries()).sort((a,b)=>b[1]-a[1]).slice(0,4).map(c=>c[0].split(',').map(Number));
+                        for (let y=ty; y<ty+8; y++) {
+                            for (let x=tx; x<tx+8; x++) {
+                                let idx = (y*w+x)*4;
+                                let minDist = Infinity; let closest = top4[0];
+                                for(let tc of top4) {
+                                    let d = getColorDistance(data[idx], data[idx+1], data[idx+2], tc[0], tc[1], tc[2]);
+                                    if (d<minDist){minDist=d; closest=tc;}
+                                }
+                                data[idx]=closest[0]; data[idx+1]=closest[1]; data[idx+2]=closest[2];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Reduzir para 192 Tiles Únicos
+        if (reduceTiles.checked) {
+            let tiles = [];
+            for (let ty = 0; ty < h; ty+=8) {
+                for (let tx = 0; tx < w; tx+=8) {
+                    let tileStr = ""; let rawData = [];
+                    for (let y=ty; y<ty+8; y++) {
+                        for (let x=tx; x<tx+8; x++) {
+                            let idx = (y*w+x)*4;
+                            tileStr += `${data[idx]},${data[idx+1]},${data[idx+2]}-`;
+                            rawData.push(data[idx], data[idx+1], data[idx+2], 255);
+                        }
+                    }
+                    let existing = tiles.find(t => t.str === tileStr);
+                    if (existing) { existing.count++; existing.positions.push({tx, ty}); }
+                    else { tiles.push({str: tileStr, count: 1, raw: rawData, pos: {tx, ty}, positions: [{tx, ty}], complexity: getTileComplexity(rawData)}); }
+                }
+            }
+
+            if (tiles.length > 192) {
+                // Ordena tiles
+                if (sortComplexity.checked) {
+                    tiles.sort((a,b) => b.complexity - a.complexity); // Complexos primeiro
+                } else {
+                    tiles.sort((a,b) => b.count - a.count); // Frequentes primeiro
+                }
+
+                let allowedTiles = tiles.slice(0, 192);
+                let rejectedTiles = tiles.slice(192);
+
+                // Substitui tiles rejeitados pelo tile permitido mais semelhante
+                for (let rt of rejectedTiles) {
+                    let bestMatch = allowedTiles[0];
+                    let minTileDist = Infinity;
+                    
+                    for (let at of allowedTiles) {
+                        let dist = 0;
+                        for(let i=0; i<rt.raw.length; i+=4) {
+                            dist += getColorDistance(rt.raw[i], rt.raw[i+1], rt.raw[i+2], at.raw[i], at.raw[i+1], at.raw[i+2]);
+                        }
+                        if (dist < minTileDist) { minTileDist = dist; bestMatch = at; }
+                    }
+
+                    // Aplica o match em todas as posições onde o tile rejeitado aparecia
+                    for (let pos of rt.positions) {
+                        for (let y=pos.ty, iy=0; y<pos.ty+8; y++, iy++) {
+                            for (let x=pos.tx, ix=0; x<pos.tx+8; x++, ix++) {
+                                let idx = (y*w+x)*4;
+                                let matchIdx = (iy*8+ix)*4;
+                                data[idx] = bestMatch.raw[matchIdx];
+                                data[idx+1] = bestMatch.raw[matchIdx+1];
+                                data[idx+2] = bestMatch.raw[matchIdx+2];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        offCtx.putImageData(imgData, 0, 0);
+
+        // HD Scale Export
+        let scale = parseInt(hdScale.value, 10);
+        canvas.width = w * scale; canvas.height = h * scale;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(offCanv, 0, 0, w, h, 0, 0, canvas.width, canvas.height);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `gbs_asset_${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    });
+</script>
+</body>
+</html>
